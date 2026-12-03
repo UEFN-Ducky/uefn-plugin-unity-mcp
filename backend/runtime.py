@@ -50,12 +50,18 @@ _PROC: subprocess.Popen[Any] | None = None
 
 def _appdata_root() -> Path:
     try:
-        from backend.uefn_plugins.store import appdata_uefn_plugins_dir
+        try:
+            from backend.plugin_api import appdata_uefn_plugins_dir
+        except ImportError:  # app older than backend.plugin_api
+            from backend.uefn_plugins.store import appdata_uefn_plugins_dir
 
         return appdata_uefn_plugins_dir() / "unity-mcp" / "runtime"
     except Exception:
         try:
-            from backend.skills.store import appdata_dir
+            try:
+                from backend.plugin_api import appdata_dir
+            except ImportError:  # app older than backend.plugin_api
+                from backend.skills.store import appdata_dir
 
             return Path(appdata_dir()) / "uefn_plugins" / "unity-mcp" / "runtime"
         except Exception:
@@ -65,7 +71,10 @@ def _appdata_root() -> Path:
 
 def _legacy_sibling() -> Path:
     try:
-        from backend.skills.store import appdata_dir
+        try:
+            from backend.plugin_api import appdata_dir
+        except ImportError:  # app older than backend.plugin_api
+            from backend.skills.store import appdata_dir
 
         return Path(appdata_dir()) / "unity_mcp"
     except Exception:

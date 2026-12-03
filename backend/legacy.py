@@ -11,7 +11,10 @@ from .constants import HTTP_PORT, LOCAL_HOSTS, NESTED_SERVER_ID
 def remove_legacy_nested_server() -> dict[str, Any]:
     """Drop our old row; leave a hand-made ``unity`` server alone."""
     try:
-        from backend.mcp_plugins.store import delete_mcp_server, load_plugin_manifest
+        try:
+            from backend.plugin_api import delete_mcp_server, load_plugin_manifest
+        except ImportError:  # app older than backend.plugin_api
+            from backend.mcp_plugins.store import delete_mcp_server, load_plugin_manifest
     except Exception as exc:  # host internals unavailable (tests, older app)
         return {"removed": False, "error": str(exc)}
 
